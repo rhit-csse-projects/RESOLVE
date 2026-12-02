@@ -159,8 +159,9 @@ public class ElaborationRules {
                 clonedSuccedent.setSide(Side.SUCCEDENT);
             }
 
-            List<Exp> undeterminedVariables = undeterminedVariables(precursors, clonedSuccedent);
-            if (!undeterminedVariables.isEmpty()) {
+
+//            List<Exp> undeterminedVariables = undeterminedVariables(precursors, clonedSuccedent);
+            if (isDeterministic(precursors, clonedSuccedent)) {
                 elaborationRules.add(mkRule(precursors, t, clonedSuccedent, "implies"));
             } else {
                 if (DebuggerHelper.isDebug()) {
@@ -278,6 +279,22 @@ public class ElaborationRules {
         // For some reason beyond our understanding, regular containsAll always returns false
         // probably because of the location stuff in Exps
         return cursedContainsAll(collectionOfPrecursorVars, resultantVars); // collectionOfPrecursorVars.containsAll(resultantVars);
+    }
+
+    public static boolean cursedContainsAll(Set<Exp> precursorVars, Set<Exp> resultantVars) {
+        for (Exp resVar : resultantVars) {
+            boolean matchedSomething = false;
+            for (Exp preVar : precursorVars) {
+                if (preVar.equals(resVar)) {
+                    matchedSomething = true;
+                    break;
+                }
+            }
+            if (!matchedSomething) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static Set<Exp> getAllVars(Exp theorem) {
