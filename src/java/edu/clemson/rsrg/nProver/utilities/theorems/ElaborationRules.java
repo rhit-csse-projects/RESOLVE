@@ -92,7 +92,7 @@ public class ElaborationRules {
 
                 List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                 if (isDeterministic(firstPartPrecursors, lastPart)) {
-                    elaborationRules.add(mkRule(firstPartPrecursors, t, thisTheorem, "="));
+                    elaborationRules.add(mkRule(firstPartPrecursors, t, thisTheorem, "<="));
                 } else {
                     if (DebuggerHelper.isDebug()) {
                         DebuggerHelper.debugLog("not deterministic: " + t);
@@ -160,13 +160,23 @@ public class ElaborationRules {
             }
 
 
-//            List<Exp> undeterminedVariables = undeterminedVariables(precursors, clonedSuccedent);
-            if (isDeterministic(precursors, clonedSuccedent)) {
+            List<Exp> undeterminedVariables = undeterminedVariables(precursors, clonedSuccedent);
+            if (undeterminedVariables.isEmpty()) {
                 elaborationRules.add(mkRule(precursors, t, clonedSuccedent, "implies"));
             } else {
-                if (DebuggerHelper.isDebug()) {
-                    DebuggerHelper.debugLog("not deterministic: " + t);
+                List<List<Exp>> patchedPrecursors = patchPrecursors(precursors, clonedSuccedent, undeterminedVariables);
+                for(List<Exp> patched : patchedPrecursors){
+                    List<Exp> patchedUndeterminedVariables = undeterminedVariables(patched, clonedSuccedent);
+                    if (patchedUndeterminedVariables.isEmpty()) {
+                        elaborationRules.add(mkRule(patched, t, clonedSuccedent, "implies"));
+                    } else {
+                        if (DebuggerHelper.isDebug()) {
+                            DebuggerHelper.debugLog("patched but not deterministic: " + t);
+                        }
+                    }
                 }
+
+//
             }
 
         }
@@ -180,6 +190,37 @@ public class ElaborationRules {
             output.add(precursor);
             return output;
         }
+    }
+
+    private List<List<Exp>> patchPrecursors(List<Exp> precursors, Exp clonedSuccedent, List<Exp> undeterminedVariables){
+        List<List<Exp>> allPatchedPrecursors = new ArrayList<>();
+        CoveringDispenser coveringDispenser = new CoveringDispenser();
+        List<Exp> clauses = clonedSuccedent.getSubExpressions();
+
+        for(int i = 0; i < undeterminedVariables.size(); i++) {
+            Exp var = undeterminedVariables.get(i);
+            coveringDispenser.peremptoryAddSourceDesignator(i);
+            for(int j = 0; j < precursors.size(); j++){
+                Set<Exp> variableList = getAllVars(clauses.get(j));
+
+                if(variableList.contains(var)){
+                    coveringDispenser.insertBlockerDesignator(j);
+                    coveringDispenser.insertSourceDesignator(i);
+                    coveringDispenser.addNextBlocker();
+                }
+            }
+        }
+
+        Set<Set<Integer>> coveringSet = coveringDispenser.formCoveringSet();
+        for(Set<Integer> set : coveringSet){
+            List<Exp> patchedPrecursors = new ArrayList<>(precursors);
+            for(Integer i : set){
+                patchedPrecursors.add(clauses.get(i));
+            }
+            allPatchedPrecursors.add(patchedPrecursors);
+        }
+
+        return allPatchedPrecursors;
     }
 
     /**
@@ -238,31 +279,34 @@ public class ElaborationRules {
      * @param resultantExpression
      *            The resultant clause.
      */
-//    public List<Exp> undeterminedVariables(List<Exp> theoremExpressionList, Exp resultantExpression) {
-//        // remove the resultant expression from the precursor expressions
-//        theoremExpressionList.remove(resultantExpression);
-//        // get the resultant sub expressions (will be only constants and variables)
-//        Set<Exp> resultantVars = getAllVars(resultantExpression);
-//        // Declare the set that will collect all variables in the precursor expressions
-//        Set<Exp> precursorVars = new LinkedHashSet<>();
-//
-//        for (Exp e : theoremExpressionList) {
-//            precursorVars.addAll(getAllVars(e));
-//        }
-//
-//        // declare the set that will collect the variables that don't exist in the precursor expressions
-//        List<Exp> undeterminedVars = new ArrayList<>();
-//
-//        for (Exp resVar : resultantVars) {
-//            for (Exp preVar : precursorVars) {
-//                if (preVar.equals(resVar)) {
-//                    break;
-//                }
-//            }
-//            undeterminedVars.add(resVar);
-//        }
-//        return undeterminedVars;
-//    }
+    public List<Exp> undeterminedVariables(List<Exp> theoremExpressionList, Exp resultantExpression) {
+        // remove the resultant expression from the precursor expressions
+        theoremExpressionList.remove(resultantExpression);
+        // get the resultant sub expressions (will be only constants and variables)
+        Set<Exp> resultantVars = getAllVars(resultantExpression);
+        // Declare the set that will collect all variables in the precursor expressions
+        Set<Exp> precursorVars = new LinkedHashSet<>();
+
+        for (Exp e : theoremExpressionList) {
+            precursorVars.addAll(getAllVars(e));
+        }
+
+        // declare the set that will collect the variables that don't exist in the precursor expressions
+        List<Exp> undeterminedVars = new ArrayList<>();
+
+        for (Exp resVar : resultantVars) {
+            boolean matched = false;
+            for (Exp preVar : precursorVars) {
+                if (preVar.equals(resVar)) {
+                    matched = true;
+                    break;
+                }
+            }
+            if(!matched && !undeterminedVars.contains(resVar))
+                undeterminedVars.add(resVar);
+        }
+        return undeterminedVars;
+    }
 
     public boolean isDeterministic(List<Exp> theoremExpressionList, Exp resultantExpression) {
         // remove the resultant expression from the precursor expressions
