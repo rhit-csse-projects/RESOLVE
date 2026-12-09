@@ -80,7 +80,7 @@ public class ElaborationRule {
             Exp exp = myPrecursorClauses.get(i);
             sb.append("  ");
             sb.append(exp);
-            sb.append("; Add to: ").append(exp.getSide());
+            sb.append("; Matched: ").append(exp.getSide());
             if (i < myPrecursorClauses.size() - 1)
                 sb.append(",\n");
 
@@ -93,7 +93,7 @@ public class ElaborationRule {
             Exp exp = myPrecursorTerms.get(i);
             sb.append("  ");
             sb.append(exp);
-            sb.append("; Add to: ").append(exp.getSide());
+            sb.append("; Matched: ").append(exp.getSide());
             if (i < myPrecursorTerms.size() - 1)
                 sb.append(",\n");
 
