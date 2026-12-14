@@ -8,9 +8,11 @@ import java.util.Set;
 
 public class MCoveringDispenser {
 
-    private ArrayList<Boolean[]> sources_Covered  = new ArrayList<>();
-    private ArrayList<ArrayList<Boolean>> subsequently_Coverable_Sources  = new ArrayList<>();//could be 1D
-    private ArrayList<ArrayList<Boolean>> prior_Covered_Sources  = new ArrayList<>();
+    private ArrayList<Boolean[]> sourcesCovered  = new ArrayList<>();
+    private ArrayList<Boolean[]> subsequentlyCoverable_Sources  = new ArrayList<>();//could be 1D
+    private ArrayList<Boolean[]> priorCoveredSources  = new ArrayList<>();
+
+    private ArrayList<ArrayList<Integer>> overlappedPriorBlockerList  = new ArrayList<>();
 
     private HashMap<String, Integer> blockerArray = new HashMap<String, Integer>();
     private HashMap<String, Integer> sourceArray = new HashMap<String, Integer>();
@@ -21,10 +23,10 @@ public class MCoveringDispenser {
     private boolean blockerForming = false;
     private boolean dispensing = false;
 
-    private int lastSource = 0;
+    private int lastSource = -1;
 
 
-    public int Acknlg_Src_Desig(String srcDesig) {
+    public int acknowledgeSourceDesignator(String srcDesig) {
         //check if we are in the middle of dispensing or forming a blocker, if so return -1
         if (dispensing || blockerForming) {
             return -1;
@@ -43,7 +45,7 @@ public class MCoveringDispenser {
         }
     }
 
-    public int Insert_B_Desig(String bDesig) {
+    public int insertBlockerDesignator(String bDesig) {
         //check if we are in the middle of dispensing or forming a blocker, if so return -1
         if (blockerForming || dispensing) {
             return -1;
@@ -58,7 +60,7 @@ public class MCoveringDispenser {
 
             //initialize the sources covered for this blocker and set the blocker forming flag to true
             blockerForming = true;
-            sources_Covered.add(new Boolean[lastSource]);//hopfully
+            sourcesCovered.add(new Boolean[lastSource]);//hopfully
 
             return currentBlocker;
         }
@@ -67,7 +69,7 @@ public class MCoveringDispenser {
         }
     }
 
-    public int Insert_Src_Desig(String srcDesig) {
+    public int insertSourceDesignator(String srcDesig) {
         //check if we are in the middle of dispensing or not forming a blocker, if so return -1
         if (!blockerForming || dispensing) {
             return -1;
@@ -76,7 +78,7 @@ public class MCoveringDispenser {
         //check if the source designation is already in the source array, if so add it to the sources covered for the current blocker and return the source index
         if(sourceArray.containsKey(srcDesig)){
             int sourceIndex = sourceArray.get(srcDesig);
-            sources_Covered.get(currentBlocker)[sourceIndex] = true;
+            sourcesCovered.get(currentBlocker)[sourceIndex] = true;
 
             return sourceIndex;
         }
@@ -84,7 +86,7 @@ public class MCoveringDispenser {
             return  -1;
         }
     }
-    public int Add_Next_Blkr() {
+    public int addNextBlocker() {
         //check if we are in the middle of dispensing or not forming a blocker, if so return -1
         if(dispensing || !blockerForming){
             return -1;
@@ -97,7 +99,7 @@ public class MCoveringDispenser {
     }
 
     //TODO: Implement, this should not be void
-    public ArrayList<ArrayList<String>> Form_Covering_Set(){
+    public ArrayList<ArrayList<String>> formCoveringSet(){
         //check if we are in the middle of dispensing or forming a blocker, if so return null
         if(dispensing || blockerForming){
             return null;
@@ -107,7 +109,20 @@ public class MCoveringDispenser {
     }
     //TODO: Implement
     private void prepareToSearch() {
-        return;
+
+        for(int i = 0; i < lastSource; i++){
+            boolean coveredSource = false;
+            for(int j=lastBlocker; j<=0; j--){
+                if(coveredSource){
+                    if(sourcesCovered.get(i)[j]){
+                        overlappedPriorBlockerList.get(j);
+                    }
+                }
+
+            }
+
+
+        }
     }
 
 
