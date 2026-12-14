@@ -1,12 +1,14 @@
 package edu.clemson.rsrg.nProver.utilities.theorems;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Set;
 
 public class MCoveringDispenser {
 
-    private ArrayList<ArrayList<Boolean>> Sources_Covered  = new ArrayList<>();
+    private ArrayList<Boolean[]> sources_Covered  = new ArrayList<>();
     private ArrayList<ArrayList<Boolean>> subsequently_Coverable_Sources  = new ArrayList<>();//could be 1D
     private ArrayList<ArrayList<Boolean>> prior_Covered_Sources  = new ArrayList<>();
 
@@ -22,31 +24,67 @@ public class MCoveringDispenser {
     private int lastSource = 0;
 
 
-    //TODO: Implement
-    public void Acknlg_Src_Desig(String srcDesig) {
-        return;
+    public int Acknlg_Src_Desig(String srcDesig) {
+        lastSource++;
+
+        if(!sourceArray.containsKey(srcDesig)){
+            sourceArray.put(srcDesig, lastSource);
+            return lastSource;
+        }
+        else{
+            return -1;
+        }
     }
 
-    //TODO: Implement
-    public void Insert_B_Desig(String bDesig) {;
-        return;
-    }
-    //TODO: Implement
+    public int Insert_B_Desig(String bDesig) {
 
-    public void Insert_Src_Desig(String srcDesig) {
-        return;
+        if (blockerForming) {
+            return -1;
+        }
+        currentBlocker++;
+
+        if(!blockerArray.containsKey(bDesig)){
+            blockerArray.put(bDesig, currentBlocker);
+
+
+            blockerForming = true;
+            sources_Covered.add(new Boolean[lastSource]);//hopfully
+
+
+            return currentBlocker;
+        }
+        else{
+            return -1;
+        }
     }
-    //TODO: Implement
+
+    public int Insert_Src_Desig(String srcDesig) {
+        if (!blockerForming) {
+            return -1;
+        }
+        if(sourceArray.containsKey(srcDesig)){
+            int sourceIndex = sourceArray.get(srcDesig);
+            sources_Covered.get(currentBlocker)[sourceIndex] = true;
+
+            return sourceIndex;
+        }
+        else{
+            return  -1;
+        }
+    }
     public void Add_Next_Blkr() {
-        return;
+        lastBlocker = currentBlocker;
+        blockerForming = false;
     }
+
     //TODO: Implement, this should not be void
     public void Form_Covering_Set(){
+
+    }
+    //TODO: Implement
+    private void prepareToSearch() {
         return;
     }
-
-
-
 
 
 }
