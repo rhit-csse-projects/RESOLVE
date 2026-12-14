@@ -85,7 +85,7 @@ public class ElaborationRules {
 
                 List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                 disjunctiveNormalForm(firstPartPrecursors, lastPart, t, elaborationRules);
-            } else if (thisTheorem.getTopLevelOperator().equals("<=")) {
+            } else if (thisTheorem.getTopLevelOperator().equals("<=")) { //TODO: this is just an equals copy needs fix.
                 // If the top level operator is =, create two ERs, one in each direction
                 Exp firstPart = myTheoremSubExpressions.getFirst();
                 Exp lastPart = myTheoremSubExpressions.getLast();
