@@ -59,6 +59,7 @@ public class ElaborationRules {
 
                 List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                 if (isDeterministic(firstPartPrecursors, lastPart)) {
+                    thisTheorem.setSide(Side.ANTECEDENT);
                     elaborationRules.add(mkRule(firstPartPrecursors, t, thisTheorem, "="));
                 } else {
                     if (DebuggerHelper.isDebug()) {
@@ -240,22 +241,15 @@ public class ElaborationRules {
     private ElaborationRule mkRule(List<Exp> precursorExps, TheoremEntry t, Exp resultant, String operator) {
         String sourceTheoremName = null;
         String sourceModuleName = null;
-        List<Exp> l = precursorExps;
 
         if (t.getName() != null)
             sourceTheoremName = t.getName();
         if (t.getSourceModuleIdentifier().toString() != null)
             sourceModuleName = t.getSourceModuleIdentifier().toString();
-//        if (precursorExps.size() == 1 && precursorExps.getFirst().getSubExpressions().isEmpty()) {
-//            l = new ArrayList<>();
-//            l.add(t.getAssertion());
-//            // TODO: we need to add a distinction here for precursor terms and clauses by making it so
-//            // precurson terms and clauses are separate inputs to the ElaborationRule class
-//        }
 
         List<Exp> terms = new ArrayList<>();
         List<Exp> clauses = new ArrayList<>();
-        for (Exp exp : l) {
+        for (Exp exp : precursorExps) {
             if (exp.getMathType().isBoolean()) {
                 clauses.add(exp);
             } else {
