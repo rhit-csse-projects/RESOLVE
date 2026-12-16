@@ -57,28 +57,22 @@ public class ElaborationRules {
                 Exp firstPart = myTheoremSubExpressions.getFirst();
                 Exp lastPart = myTheoremSubExpressions.getLast();
 
-                List<Exp> firstPartPrecursors = processPrecursors(firstPart);
-                if (isDeterministic(firstPartPrecursors, lastPart)) {
-                    thisTheorem.setSide(Side.ANTECEDENT);
+                thisTheorem.setSide(Side.ANTECEDENT);
+
+                boolean hasCommonVars = commonVars(firstPart, lastPart);
+
+                if(hasCommonVars){
+                    List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                     elaborationRules.add(mkRule(firstPartPrecursors, t, thisTheorem, "="));
-                } else {
-                    if (DebuggerHelper.isDebug()) {
-                        DebuggerHelper.debugLog("not deterministic: " + t);
+
+                    if (lastPart.getSubExpressions().isEmpty()) {
+                        continue;
                     }
-                }
 
-                if (lastPart.getSubExpressions().isEmpty()) { // This theorem is not reversible
-                    continue;
-                }
-
-                List<Exp> lastPartPrecursors = processPrecursors(lastPart);
-
-                if (isDeterministic(lastPartPrecursors, firstPart)) {
+                    List<Exp> lastPartPrecursors = processPrecursors(lastPart);
                     elaborationRules.add(mkRule(lastPartPrecursors, t, thisTheorem, "="));
                 } else {
-                    if (DebuggerHelper.isDebug()) {
-                        DebuggerHelper.debugLog("EQUALS not deterministic: " + t);
-                    }
+                    elaborationRules.add(mkRule(myTheoremSubExpressions, t, thisTheorem, "="));
                 }
 
             } else if (thisTheorem.getTopLevelOperator().equals("implies")) {
@@ -301,38 +295,55 @@ public class ElaborationRules {
         return undeterminedVars;
     }
 
-    public boolean isDeterministic(List<Exp> theoremExpressionList, Exp resultantExpression) {
-        // remove the resultant expression from the precursor expressions
-        theoremExpressionList.remove(resultantExpression);
-        // get the resultant sub expressions (will be only constants and variables)
-        Set<Exp> resultantVars = getAllVars(resultantExpression);
-        // Declare the set that will collect all variables in the precursor expressions
-        Set<Exp> collectionOfPrecursorVars = new LinkedHashSet<>();
+    private boolean commonVars(Exp firstPart, Exp lastPart) {
+        if(lastPart.containsVar("Empty_String", false))
+            return true;
 
-        for (Exp e : theoremExpressionList) {
-            collectionOfPrecursorVars.addAll(getAllVars(e));
-        }
+        Set<Exp> firstVars = getAllVars(firstPart);
+        Set<Exp> lastVars = getAllVars(lastPart);
 
-        // For some reason beyond our understanding, regular containsAll always returns false
-        // probably because of the location stuff in Exps
-        return cursedContainsAll(collectionOfPrecursorVars, resultantVars); // collectionOfPrecursorVars.containsAll(resultantVars);
-    }
-
-    public static boolean cursedContainsAll(Set<Exp> precursorVars, Set<Exp> resultantVars) {
-        for (Exp resVar : resultantVars) {
-            boolean matchedSomething = false;
-            for (Exp preVar : precursorVars) {
-                if (preVar.equals(resVar)) {
-                    matchedSomething = true;
-                    break;
+        for (Exp firstVar : firstVars) {
+            for (Exp lastVar : lastVars) {
+                if (firstVar.equals(lastVar)) {
+                    return true;
                 }
             }
-            if (!matchedSomething) {
-                return false;
-            }
         }
-        return true;
+        return false;
     }
+
+//    public boolean isDeterministic(List<Exp> theoremExpressionList, Exp resultantExpression) {
+//        // remove the resultant expression from the precursor expressions
+//        theoremExpressionList.remove(resultantExpression);
+//        // get the resultant sub expressions (will be only constants and variables)
+//        Set<Exp> resultantVars = getAllVars(resultantExpression);
+//        // Declare the set that will collect all variables in the precursor expressions
+//        Set<Exp> collectionOfPrecursorVars = new LinkedHashSet<>();
+//
+//        for (Exp e : theoremExpressionList) {
+//            collectionOfPrecursorVars.addAll(getAllVars(e));
+//        }
+//
+//        // For some reason beyond our understanding, regular containsAll always returns false
+//        // probably because of the location stuff in Exps
+//        return cursedContainsAll(collectionOfPrecursorVars, resultantVars); // collectionOfPrecursorVars.containsAll(resultantVars);
+//    }
+
+//    public static boolean cursedContainsAll(Set<Exp> precursorVars, Set<Exp> resultantVars) {
+//        for (Exp resVar : resultantVars) {
+//            boolean matchedSomething = false;
+//            for (Exp preVar : precursorVars) {
+//                if (preVar.equals(resVar)) {
+//                    matchedSomething = true;
+//                    break;
+//                }
+//            }
+//            if (!matchedSomething) {
+//                return false;
+//            }
+//        }
+//        return true;
+//    }
 
     public static Set<Exp> getAllVars(Exp theorem) {
         Set<Exp> result = new LinkedHashSet<>();
