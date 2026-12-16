@@ -72,6 +72,7 @@ public class ElaborationRules {
                 }
 
                 List<Exp> lastPartPrecursors = processPrecursors(lastPart);
+
                 if (isDeterministic(lastPartPrecursors, firstPart)) {
                     elaborationRules.add(mkRule(lastPartPrecursors, t, thisTheorem, "="));
                 } else {
@@ -84,6 +85,7 @@ public class ElaborationRules {
                 Exp firstPart = myTheoremSubExpressions.getFirst();
                 Exp lastPart = myTheoremSubExpressions.getLast();
 
+                thisTheorem.setSide(Side.ANTECEDENT);
                 List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                 disjunctiveNormalForm(firstPartPrecursors, lastPart, t, elaborationRules);
             } else if (thisTheorem.getTopLevelOperator().equals("<=")) {
