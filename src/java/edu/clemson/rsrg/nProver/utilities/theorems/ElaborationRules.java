@@ -75,7 +75,7 @@ public class ElaborationRules {
                     elaborationRules.add(mkRule(lastPartPrecursors, t, thisTheorem, "="));
                 } else {
                     if (DebuggerHelper.isDebug()) {
-                        DebuggerHelper.debugLog("not deterministic: " + t);
+                        DebuggerHelper.debugLog("EQUALS not deterministic: " + t);
                     }
                 }
 
@@ -86,18 +86,15 @@ public class ElaborationRules {
                 List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                 disjunctiveNormalForm(firstPartPrecursors, lastPart, t, elaborationRules);
             } else if (thisTheorem.getTopLevelOperator().equals("<=")) {
-                // If the top level operator is =, create two ERs, one in each direction
-                Exp firstPart = myTheoremSubExpressions.getFirst();
-                Exp lastPart = myTheoremSubExpressions.getLast();
-
-                List<Exp> firstPartPrecursors = processPrecursors(firstPart);
-                if (isDeterministic(firstPartPrecursors, lastPart)) {
-                    elaborationRules.add(mkRule(firstPartPrecursors, t, thisTheorem, "<="));
-                } else {
-                    if (DebuggerHelper.isDebug()) {
-                        DebuggerHelper.debugLog("not deterministic: " + t);
-                    }
+                List<Exp> filteredSubExpressions = new ArrayList<>();
+                for(Exp subExpression : myTheoremSubExpressions){
+                    if(filteredSubExpressions.contains(subExpression))
+                        continue;
+                    filteredSubExpressions.add(subExpression);
                 }
+                thisTheorem.setSide(Side.ANTECEDENT);
+                elaborationRules.add(mkRule(filteredSubExpressions, t, thisTheorem, "<="));
+
             } else if (thisTheorem.getTopLevelOperator().equals("or")) {
                 disjunctiveNormalForm(new ArrayList<>(), thisTheorem, t, elaborationRules);
             } else {
@@ -249,12 +246,12 @@ public class ElaborationRules {
             sourceTheoremName = t.getName();
         if (t.getSourceModuleIdentifier().toString() != null)
             sourceModuleName = t.getSourceModuleIdentifier().toString();
-        if (precursorExps.size() == 1 && precursorExps.getFirst().getSubExpressions().isEmpty()) {
-            l = new ArrayList<>();
-            l.add(t.getAssertion());
-            // TODO: we need to add a distinction here for precursor terms and clauses by making it so
-            // precurson terms and clauses are separate inputs to the ElaborationRule class
-        }
+//        if (precursorExps.size() == 1 && precursorExps.getFirst().getSubExpressions().isEmpty()) {
+//            l = new ArrayList<>();
+//            l.add(t.getAssertion());
+//            // TODO: we need to add a distinction here for precursor terms and clauses by making it so
+//            // precurson terms and clauses are separate inputs to the ElaborationRule class
+//        }
 
         List<Exp> terms = new ArrayList<>();
         List<Exp> clauses = new ArrayList<>();
