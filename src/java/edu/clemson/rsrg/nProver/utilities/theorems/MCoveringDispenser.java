@@ -14,19 +14,23 @@ public class MCoveringDispenser {
 
     private ArrayList<ArrayList<Integer>> overlappedPriorBlockerList  = new ArrayList<>();
 
-    private HashMap<String, Integer> blockerArray = new HashMap<String, Integer>();
+    private HashMap<String, Integer> blockerArray = new HashMap<String, Integer>(); //repace string with a template parameter
     private HashMap<String, Integer> sourceArray = new HashMap<String, Integer>();
 
+
+    //TODO: improve commented conventions
+    //TODO: remove checks and rely on contract.
+    //TODO: check bills specification and make code match.
     private int currentBlocker = 0;
     private int lastBlocker = 0;
 
     private boolean blockerForming = false;
     private boolean dispensing = false;
 
-    private int lastSource = -1;
+    private int lastSource = -1; //our source numbers when we create them will be 0,1,2,...,lastSource.
 
 
-    public int acknowledgeSourceDesignator(String srcDesig) {
+    public int acknowledgeSourceDesignator(String srcDesig) {//TODO: make void.
         //check if we are in the middle of dispensing or forming a blocker, if so return -1
         if (dispensing || blockerForming) {
             return -1;
@@ -36,7 +40,7 @@ public class MCoveringDispenser {
         lastSource++;
 
         //check if the source designation is already in the source array, if not add it and return the last source index
-        if(!sourceArray.containsKey(srcDesig)){
+        if(!sourceArray.containsKey(srcDesig)){//TODO: remove this if, it is covered by the contract.
             sourceArray.put(srcDesig, lastSource);
             return lastSource;
         }
@@ -60,7 +64,7 @@ public class MCoveringDispenser {
 
             //initialize the sources covered for this blocker and set the blocker forming flag to true
             blockerForming = true;
-            sourcesCovered.add(new Boolean[lastSource]);//hopfully
+            sourcesCovered.add(new Boolean[lastSource]);//need to save blocker to temp array list then create 2d array.
 
             return currentBlocker;
         }
@@ -86,6 +90,8 @@ public class MCoveringDispenser {
             return  -1;
         }
     }
+
+
     public int addNextBlocker() {
         //check if we are in the middle of dispensing or not forming a blocker, if so return -1
         if(dispensing || !blockerForming){
