@@ -83,14 +83,30 @@ public class ElaborationRules {
                 List<Exp> firstPartPrecursors = processPrecursors(firstPart);
                 disjunctiveNormalForm(firstPartPrecursors, lastPart, t, elaborationRules);
             } else if (thisTheorem.getTopLevelOperator().equals("<=")) {
-                List<Exp> filteredSubExpressions = new ArrayList<>();
-                for(Exp subExpression : myTheoremSubExpressions){
-                    if(filteredSubExpressions.contains(subExpression))
-                        continue;
-                    filteredSubExpressions.add(subExpression);
-                }
+//                List<Exp> filteredSubExpressions = new ArrayList<>();
+//                for(Exp subExpression : myTheoremSubExpressions){
+//                    if(filteredSubExpressions.contains(subExpression))
+//                        continue;
+//                    filteredSubExpressions.add(subExpression);
+//                }
                 thisTheorem.setSide(Side.ANTECEDENT);
-                elaborationRules.add(mkRule(filteredSubExpressions, t, thisTheorem, "<="));
+
+                boolean containsVar = false;
+                for(Exp e : myTheoremSubExpressions){
+                    if(!getAllVars(e).isEmpty())
+                        containsVar = true;
+                }
+
+                if(containsVar){
+                    Exp succedentTheorem = thisTheorem.clone();
+                    succedentTheorem.setSide(Side.SUCCEDENT);
+                    List<Exp> precursorExpsLTE = new ArrayList<>();
+                    precursorExpsLTE.add(succedentTheorem);
+
+                    elaborationRules.add(mkRule(precursorExpsLTE, t, thisTheorem, "<="));
+                } else {
+                    elaborationRules.add(mkRule(myTheoremSubExpressions, t, thisTheorem, "<="));
+                }
 
             } else if (thisTheorem.getTopLevelOperator().equals("or")) {
                 disjunctiveNormalForm(new ArrayList<>(), thisTheorem, t, elaborationRules);
